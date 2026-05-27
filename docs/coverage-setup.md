@@ -5,20 +5,40 @@
 ## 導入方針
 
 - アプリ本体のプロジェクトには追加パッケージを入れない
-- MSTest のテストプロジェクトに `coverlet.collector` を追加する
-- ReportGenerator はリポジトリローカルの .NET tool として管理する
+- `coverlet.collector` は Visual Studio の NuGet GUI でテストプロジェクトだけに追加する
+- ReportGenerator は NuGet 由来の `dotnet tool` として管理する
 - 開発者が実行する標準コマンドは `dotnet msbuild` に寄せる
 - 生成物は `artifacts/` 配下に出力し、Git 管理対象から外す
 
+役割は次のように分けます。
+
+```text
+coverlet.collector
+  -> テスト実行時にカバレッジを収集するためのパッケージ
+  -> テストプロジェクトだけに PackageReference として追加
+
+dotnet-reportgenerator-globaltool
+  -> coverage.cobertura.xml を HTML に変換する CLI ツール
+  -> dotnet tool として dotnet-tools.json で管理
+```
+
 ## 1. テストプロジェクトへ coverlet.collector を追加する
 
-PowerShell でソリューションのルートへ移動します。
+Visual Studio の NuGet GUI から追加する場合は、**テストプロジェクトだけ**にチェックを入れて `coverlet.collector` をインストールします。アプリ本体のプロジェクトにはチェックを入れません。
+
+```text
+src\Product\Product.csproj
+  -> チェックしない
+
+tests\Product.Tests\Product.Tests.csproj
+  -> coverlet.collector をインストールする
+```
+
+CLI で追加する場合は、PowerShell でソリューションのルートへ移動してから、テストプロジェクトにだけ追加します。
 
 ```powershell
 cd <ソリューションのルート>
 ```
-
-テストプロジェクトに `coverlet.collector` を追加します。
 
 ```powershell
 dotnet add .\tests\<TestProject>\<TestProject>.csproj package coverlet.collector
@@ -30,12 +50,31 @@ dotnet add .\tests\<TestProject>\<TestProject>.csproj package coverlet.collector
 dotnet add .\tests\CalculatorLibrary.Tests\CalculatorLibrary.Tests.csproj package coverlet.collector
 ```
 
+追加後、変更されるのはテストプロジェクトの `.csproj` です。
+
+```xml
+<PackageReference Include="coverlet.collector" Version="x.x.x">
+  <PrivateAssets>all</PrivateAssets>
+  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+</PackageReference>
+```
+
+本体プロジェクトに `coverlet.collector` を追加する必要はありません。
+
 ## 2. ReportGenerator をローカルツールとして追加する
+
+ReportGenerator は、Visual Studio の NuGet GUI でテストプロジェクトに入れるのではなく、`dotnet tool` として管理します。実体は NuGet から取得されますが、`PackageReference` ではなく `dotnet-tools.json` に記録されます。
 
 まだ tool manifest がない場合は作成します。
 
 ```powershell
 dotnet new tool-manifest
+```
+
+このコマンドにより、通常は次のファイルが作成されます。
+
+```text
+.config\dotnet-tools.json
 ```
 
 ReportGenerator を追加します。
@@ -44,11 +83,40 @@ ReportGenerator を追加します。
 dotnet tool install dotnet-reportgenerator-globaltool
 ```
 
+このリポジトリのように `dotnet-tools.json` をルートで管理する場合は、そのファイルに ReportGenerator のバージョンとコマンド名が記録されます。
+
+```json
+{
+  "tools": {
+    "dotnet-reportgenerator-globaltool": {
+      "version": "5.4.18",
+      "commands": [
+        "reportgenerator"
+      ]
+    }
+  }
+}
+```
+
 すでに `dotnet-tools.json` があるリポジトリでは、別端末や別PCで次を実行すれば同じツールを復元できます。
 
 ```powershell
 dotnet tool restore
 ```
+
+インストール済みのツールを確認する場合:
+
+```powershell
+dotnet tool list
+```
+
+ReportGenerator の実行形式:
+
+```powershell
+dotnet tool run reportgenerator
+```
+
+`dotnet tool` は開発用 CLI ツールを管理する仕組みです。アプリ本体やテストコードから参照するライブラリではないため、本体プロジェクトの依存関係は汚しません。
 
 ## 3. ソリューションファイル名とアセンブリ名を確認する
 

@@ -112,6 +112,6 @@ artifacts\coverage-evidence\CalculatorLibrary.Tests.CalculatorTests\SummaryGithu
 
 ## 既存プロジェクトへの導入
 
-既存の MSTest プロジェクトに導入する場合、基本的にはテストプロジェクトへ `coverlet.collector` を追加し、ReportGenerator をローカルツールとして追加します。アプリ本体のプロジェクトへ依存を追加する必要はありません。
+既存の MSTest プロジェクトに導入する場合、Visual Studio の NuGet GUI ではテストプロジェクトだけに `coverlet.collector` を追加します。ReportGenerator は NuGet 由来の `dotnet tool` として管理します。アプリ本体のプロジェクトへ依存を追加する必要はありません。
 
 手順は [docs/coverage-setup.md](docs/coverage-setup.md) にまとめています。
