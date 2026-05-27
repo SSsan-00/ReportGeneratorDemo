@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+artifacts/TestResults/
+artifacts/coverage-report/
+*.trx
+*.coverage
+*.coveragexml
+.DS_Store
+.vs/
+.vscode/

@@ -1,0 +1,24 @@
+Summary
+  Generated on: 2026/05/27 - 20:27:12
+  Coverage date: 2026/05/27 - 20:27:11
+  Parser: Cobertura
+  Assemblies: 1
+  Classes: 2
+  Files: 2
+  Line coverage: 90.9%
+  Covered lines: 10
+  Uncovered lines: 1
+  Coverable lines: 11
+  Total lines: 46
+  Branch coverage: 83.3% (5 of 6)
+  Covered branches: 5
+  Total branches: 6
+  Method coverage: 100% (4 of 4)
+  Full method coverage: 75% (3 of 4)
+  Covered methods: 4
+  Fully covered methods: 3
+  Total methods: 4
+
+CalculatorLibrary                      90.9%
+  CalculatorLibrary.Calculator          100%
+  CalculatorLibrary.InvoiceFormatter   85.7%
