@@ -18,11 +18,11 @@ dotnet msbuild .\build\Coverage.proj -t:ClassCoverage -p:TestClass=CalculatorLib
 start .\artifacts\coverage-evidence\CalculatorLibrary.Tests.CalculatorTests\index.html
 ```
 
-コマンドを画面で作成したい場合は、ブラウザで [coverage-command-builder.html](coverage-command-builder.html) を開きます。ユーザーが完全修飾テストクラス名と出力先パスを入力すると、クリーン、カバレッジ収集、HTML生成、テスト結果削除、レポート表示のコマンドをまとめてコピーできます。ソリューションファイル名とアセンブリ名は、HTML内の `projectSettings` を管理者が環境に合わせて設定します。
+コマンドを画面で作成したい場合は、ブラウザで [CABAO.html](CABAO.html) を開きます。ユーザーが完全修飾テストクラス名と出力先パスを入力すると、クリーン、カバレッジ収集、HTML生成、テスト結果削除、レポート表示のコマンドをまとめてコピーできます。ソリューションファイル名とアセンブリ名は、HTML内の `projectSettings` を管理者が環境に合わせて設定します。
 
 ## ソリューションファイル名とアセンブリ名を調べる
 
-`coverage-command-builder.html` の `projectSettings` には、ソリューションファイル名、カバレッジ対象アセンブリ名、除外するテストアセンブリ名を設定します。
+`CABAO.html` の `projectSettings` には、ソリューションファイル名、カバレッジ対象アセンブリ名、除外するテストアセンブリ名を設定します。
 
 ソリューションファイル名は、リポジトリルートで次を実行して確認します。
 

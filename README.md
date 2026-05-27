@@ -55,7 +55,7 @@ public class CalculatorTests
 CalculatorLibrary.Tests.CalculatorTests
 ```
 
-入力値からコマンドを作る場合は、ブラウザで [docs/coverage-command-builder.html](docs/coverage-command-builder.html) を開きます。ユーザーは完全修飾テストクラス名と出力先パスだけを入力します。生成コマンドは HTML 作成後にテスト結果を削除します。ソリューションファイル名とアセンブリ名は、HTML内の `projectSettings` を管理者が環境に合わせて設定します。入力値はブラウザのローカルストレージに保存されます。
+入力値からコマンドを作る場合は、ブラウザで [docs/CABAO.html](docs/CABAO.html) を開きます。ユーザーは完全修飾テストクラス名と出力先パスだけを入力します。生成コマンドは HTML 作成後にテスト結果を削除します。ソリューションファイル名とアセンブリ名は、HTML内の `projectSettings` を管理者が環境に合わせて設定します。入力値はブラウザのローカルストレージに保存されます。
 
 ## HTML カバレッジレポートを生成する
 

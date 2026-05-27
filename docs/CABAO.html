@@ -120,6 +120,11 @@
       background: var(--accent-dark);
     }
 
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
     button:hover {
       border-color: #9aa6b5;
     }
@@ -130,6 +135,10 @@
       color: var(--accent-dark);
       font-size: 13px;
       font-weight: 600;
+    }
+
+    .status.error {
+      color: var(--danger);
     }
 
     .preview-header {
@@ -208,10 +217,10 @@
         <h2 id="input-title">入力</h2>
 
         <label for="testClass">完全修飾テストクラス名</label>
-        <input id="testClass" autocomplete="off" spellcheck="false">
+        <input id="testClass" autocomplete="off" spellcheck="false" required>
 
         <label for="outputPath">出力先パス</label>
-        <input id="outputPath" autocomplete="off" spellcheck="false">
+        <input id="outputPath" autocomplete="off" spellcheck="false" required>
 
         <div class="actions">
           <button class="primary" id="copy" type="button">コピー</button>
@@ -259,6 +268,7 @@
     const preview = document.getElementById("preview");
     const status = document.getElementById("status");
     const htmlPath = document.getElementById("htmlPath");
+    const copyButton = document.getElementById("copy");
 
     function loadState() {
       try {
@@ -285,9 +295,20 @@
       return `"${value.replace(/"/g, '\\"')}"`;
     }
 
+    function validate(current) {
+      const errors = [];
+      if (!current.testClass) {
+        errors.push("完全修飾テストクラス名");
+      }
+      if (!current.outputPath) {
+        errors.push("出力先パス");
+      }
+      return errors;
+    }
+
     function buildCommands(current) {
-      const evidenceDir = current.outputPath || defaults.outputPath;
-      const testResultsDir = joinPath(".\\artifacts\\TestResults", current.testClass || defaults.testClass);
+      const evidenceDir = current.outputPath;
+      const testResultsDir = joinPath(".\\artifacts\\TestResults", current.testClass);
       const coveragePattern = joinPath(testResultsDir, "**\\coverage.cobertura.xml");
       const assemblyFilters = `+${projectSettings.productAssembly};-${projectSettings.testAssembly}`;
 
@@ -321,15 +342,36 @@
     function render() {
       const current = values();
       saveState(current);
+      const errors = validate(current);
+      if (errors.length > 0) {
+        preview.textContent = `${errors.join(" と ")}を入力してください。`;
+        htmlPath.textContent = "";
+        copyButton.disabled = true;
+        status.textContent = "";
+        status.classList.add("error");
+        return;
+      }
+
       const commands = buildCommands(current);
       preview.textContent = commands.script;
       htmlPath.textContent = commands.html;
+      copyButton.disabled = false;
+      status.classList.remove("error");
     }
 
     async function copyPreview() {
+      const current = values();
+      const errors = validate(current);
+      if (errors.length > 0) {
+        status.textContent = `${errors.join(" と ")}を入力してください。`;
+        status.classList.add("error");
+        return;
+      }
+
       try {
         await navigator.clipboard.writeText(preview.textContent);
         status.textContent = "コピーしました";
+        status.classList.remove("error");
       } catch {
         preview.focus();
         const selection = window.getSelection();
@@ -338,6 +380,7 @@
         selection.removeAllRanges();
         selection.addRange(range);
         status.textContent = "クリップボードにコピーできないため、プレビューを選択しました";
+        status.classList.remove("error");
       }
     }
 

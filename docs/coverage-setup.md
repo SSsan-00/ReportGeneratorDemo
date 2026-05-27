@@ -82,7 +82,7 @@ Get-ChildItem -Recurse -Filter *.csproj | Select-String -Pattern "<AssemblyName>
 
 何も表示されなければ、基本的に `.csproj` のファイル名がアセンブリ名です。
 
-`coverage-command-builder.html` を使う場合は、HTML内の `projectSettings` を環境に合わせて変更します。
+`CABAO.html` を使う場合は、HTML内の `projectSettings` を環境に合わせて変更します。
 
 ```js
 const projectSettings = {
