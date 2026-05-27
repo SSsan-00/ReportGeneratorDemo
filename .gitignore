@@ -3,6 +3,7 @@ obj/
 TestResults/
 artifacts/TestResults/
 artifacts/coverage-report/
+artifacts/coverage-evidence/
 *.trx
 *.coverage
 *.coveragexml

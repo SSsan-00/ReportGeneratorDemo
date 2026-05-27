@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)..\</RepoRoot>
+    <Solution>$(RepoRoot)ReportGeneratorDemo.sln</Solution>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <ResultsRoot>$(RepoRoot)artifacts\TestResults</ResultsRoot>
+    <ReportRoot>$(RepoRoot)artifacts\coverage-report</ReportRoot>
+    <EvidenceRoot>$(RepoRoot)artifacts\coverage-evidence</EvidenceRoot>
+    <AssemblyFilters Condition="'$(AssemblyFilters)' == ''">+CalculatorLibrary;-CalculatorLibrary.Tests</AssemblyFilters>
+  </PropertyGroup>
+
+  <Target Name="Coverage">
+    <RemoveDir Directories="$(ResultsRoot);$(ReportRoot)" Condition="'$(NoClean)' != 'true'" />
+    <Exec WorkingDirectory="$(RepoRoot)" Command="dotnet test &quot;$(Solution)&quot; --configuration $(Configuration) --collect:&quot;XPlat Code Coverage&quot; --results-directory &quot;$(ResultsRoot)&quot;" />
+    <Exec WorkingDirectory="$(RepoRoot)" Command="dotnet tool run reportgenerator &quot;-reports:$(ResultsRoot)/**/coverage.cobertura.xml&quot; &quot;-targetdir:$(ReportRoot)&quot; &quot;-reporttypes:Html;MarkdownSummaryGithub;TextSummary&quot; &quot;-assemblyfilters:$(AssemblyFilters)&quot;" />
+    <Message Importance="High" Text="HTML report: $(ReportRoot)\index.html" />
+  </Target>
+
+  <Target Name="ClassCoverage">
+    <Error Condition="'$(TestClass)' == ''" Text="TestClass is required. Example: dotnet msbuild .\build\Coverage.proj -t:ClassCoverage -p:TestClass=CalculatorLibrary.Tests.CalculatorTests" />
+    <PropertyGroup>
+      <ClassResultsDir>$(ResultsRoot)\$(TestClass)</ClassResultsDir>
+      <ClassReportDir>$(EvidenceRoot)\$(TestClass)</ClassReportDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ClassResultsDir);$(ClassReportDir)" Condition="'$(NoClean)' != 'true'" />
+    <Exec WorkingDirectory="$(RepoRoot)" Command="dotnet test &quot;$(Solution)&quot; --configuration $(Configuration) --filter &quot;ClassName=$(TestClass)&quot; --collect:&quot;XPlat Code Coverage&quot; --results-directory &quot;$(ClassResultsDir)&quot;" />
+    <Exec WorkingDirectory="$(RepoRoot)" Command="dotnet tool run reportgenerator &quot;-reports:$(ClassResultsDir)/**/coverage.cobertura.xml&quot; &quot;-targetdir:$(ClassReportDir)&quot; &quot;-reporttypes:Html;MarkdownSummaryGithub;TextSummary&quot; &quot;-assemblyfilters:$(AssemblyFilters)&quot;" />
+    <Message Importance="High" Text="HTML report: $(ClassReportDir)\index.html" />
+    <Message Importance="High" Text="Summary:     $(ClassReportDir)\Summary.txt" />
+  </Target>
+</Project>

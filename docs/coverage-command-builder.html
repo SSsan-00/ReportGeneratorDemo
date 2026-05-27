@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CABAO: Coverage Artifact Builder and Output</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1b1f24;
+      --muted: #637083;
+      --line: #d8dee7;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --danger: #b42318;
+      --code: #101828;
+      --code-bg: #eef2f7;
+      --focus: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus,
+    button:focus {
+      outline: 3px solid color-mix(in srgb, var(--focus) 25%, transparent);
+      outline-offset: 1px;
+      border-color: var(--focus);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+    }
+
+    button:hover {
+      border-color: #9aa6b5;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-header h2 {
+      margin: 0;
+    }
+
+    pre {
+      margin: 0;
+      min-height: 300px;
+      overflow: auto;
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--code-bg);
+      color: var(--code);
+      border: 1px solid var(--line);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font: 13px/1.55 Consolas, "Cascadia Mono", "Courier New", monospace;
+    }
+
+    .summary {
+      margin-top: 16px;
+    }
+
+    .summary div {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      background: #fbfcfe;
+      min-width: 0;
+    }
+
+    .summary strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary span {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        width: min(100% - 20px, 720px);
+        padding-top: 18px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CABAO: Coverage Artifact Builder and Output</h1>
+
+    <div class="layout">
+      <section aria-labelledby="input-title">
+        <h2 id="input-title">入力</h2>
+
+        <label for="testClass">完全修飾テストクラス名</label>
+        <input id="testClass" autocomplete="off" spellcheck="false">
+
+        <label for="outputPath">出力先パス</label>
+        <input id="outputPath" autocomplete="off" spellcheck="false">
+
+        <div class="actions">
+          <button class="primary" id="copy" type="button">コピー</button>
+        </div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+
+        <div class="summary" aria-label="出力サマリー">
+          <div>
+            <strong>HTML</strong>
+            <span id="htmlPath"></span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="preview-title">
+        <div class="preview-header">
+          <h2 id="preview-title">プレビュー</h2>
+        </div>
+        <pre id="preview"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const storageKey = "coverage-command-builder:v1";
+
+    // 環境に合わせて設定
+    const projectSettings = {
+      solution: ".\\ReportGeneratorDemo.sln",
+      productAssembly: "CalculatorLibrary",
+      testAssembly: "CalculatorLibrary.Tests"
+    };
+
+    // ユーザー入力欄の初期値
+    const defaults = {
+      testClass: "CalculatorLibrary.Tests.CalculatorTests",
+      outputPath: ".\\artifacts\\coverage-evidence\\CalculatorLibrary.Tests.CalculatorTests"
+    };
+
+    const fields = {
+      testClass: document.getElementById("testClass"),
+      outputPath: document.getElementById("outputPath")
+    };
+
+    const preview = document.getElementById("preview");
+    const status = document.getElementById("status");
+    const htmlPath = document.getElementById("htmlPath");
+
+    function loadState() {
+      try {
+        return { ...defaults, ...JSON.parse(localStorage.getItem(storageKey) || "{}") };
+      } catch {
+        return { ...defaults };
+      }
+    }
+
+    function saveState(values) {
+      localStorage.setItem(storageKey, JSON.stringify(values));
+    }
+
+    function values() {
+      return Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value.trim()]));
+    }
+
+    function joinPath(left, right) {
+      const separator = left.includes("/") && !left.includes("\\") ? "/" : "\\";
+      return left.replace(/[\\/]+$/, "") + separator + right;
+    }
+
+    function quote(value) {
+      return `"${value.replace(/"/g, '\\"')}"`;
+    }
+
+    function buildCommands(current) {
+      const evidenceDir = current.outputPath || defaults.outputPath;
+      const testResultsDir = joinPath(".\\artifacts\\TestResults", current.testClass || defaults.testClass);
+      const coveragePattern = joinPath(testResultsDir, "**\\coverage.cobertura.xml");
+      const assemblyFilters = `+${projectSettings.productAssembly};-${projectSettings.testAssembly}`;
+
+      return {
+        html: joinPath(evidenceDir, "index.html"),
+        script: [
+          `$evidenceDir = ${quote(evidenceDir)}`,
+          `$testResultsDir = ${quote(testResultsDir)}`,
+          "",
+          "Remove-Item -Recurse -Force $testResultsDir, $evidenceDir -ErrorAction SilentlyContinue",
+          "",
+          `dotnet test ${quote(projectSettings.solution)} \``,
+          "  --configuration Release `",
+          `  --filter ${quote(`ClassName=${current.testClass}`)} \``,
+          "  --collect:\"XPlat Code Coverage\" `",
+          "  --results-directory $testResultsDir",
+          "",
+          "dotnet tool run reportgenerator `",
+          `  ${quote(`-reports:${coveragePattern}`)} \``,
+          "  \"-targetdir:$evidenceDir\" `",
+          "  \"-reporttypes:Html;MarkdownSummaryGithub;TextSummary\" `",
+          `  ${quote(`-assemblyfilters:${assemblyFilters}`)}`,
+          "",
+          "Remove-Item -Recurse -Force $testResultsDir -ErrorAction SilentlyContinue",
+          "",
+          `start ${quote(joinPath(evidenceDir, "index.html"))}`
+        ].join("\n")
+      };
+    }
+
+    function render() {
+      const current = values();
+      saveState(current);
+      const commands = buildCommands(current);
+      preview.textContent = commands.script;
+      htmlPath.textContent = commands.html;
+    }
+
+    async function copyPreview() {
+      try {
+        await navigator.clipboard.writeText(preview.textContent);
+        status.textContent = "コピーしました";
+      } catch {
+        preview.focus();
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(preview);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "クリップボードにコピーできないため、プレビューを選択しました";
+      }
+    }
+
+    const initial = loadState();
+    Object.entries(fields).forEach(([key, input]) => {
+      input.value = initial[key] || "";
+      input.addEventListener("input", () => {
+        status.textContent = "";
+        render();
+      });
+    });
+
+    document.getElementById("copy").addEventListener("click", copyPreview);
+    render();
+  </script>
+</body>
+</html>
